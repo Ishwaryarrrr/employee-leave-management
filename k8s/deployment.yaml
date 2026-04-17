@@ -1,0 +1,52 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: employee-leave-deployment
+  namespace: default
+  labels:
+    app: employee-leave
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: employee-leave
+  template:
+    metadata:
+      labels:
+        app: employee-leave
+    spec:
+      containers:
+      - name: employee-leave
+        image: your-dockerhub-username/employee-leave:latest
+        imagePullPolicy: Always
+        ports:
+        - containerPort: 8080
+          name: http
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "250m"
+          limits:
+            memory: "512Mi"
+            cpu: "500m"
+        env:
+        - name: ENVIRONMENT
+          value: "production"
+        - name: APP_NAME
+          value: "Employee Leave Management"
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+          initialDelaySeconds: 30
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /ready
+            port: 8080
+          initialDelaySeconds: 5
+          periodSeconds: 5
+          timeoutSeconds: 3
+          failureThreshold: 2
